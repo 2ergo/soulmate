@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.yuque.com)",
+      "Bash(pip install:*)",
+      "Bash(python3 -m pip install -q fastapi uvicorn sqlalchemy pydantic python-dotenv)",
+      "Bash(python3 -m py_compile /home/liuchan5/chat-companion/app/config.py /home/liuchan5/chat-companion/app/database.py /home/liuchan5/chat-companion/app/models.py)",
+      "Bash(python3 -m py_compile /home/liuchan5/chat-companion/app/services/*.py /home/liuchan5/chat-companion/app/routers/*.py /home/liuchan5/chat-companion/app/main.py /home/liuchan5/chat-companion/init_db.py)",
+      "Bash(python3 -m py_compile app/config.py app/database.py app/models.py app/main.py init_db.py)",
+      "Bash(python3 -m py_compile app/services/*.py app/routers/*.py)",
+      "Read(//mnt/**)",
+      "Bash(ls /d)",
+      "Bash(python3 -m py_compile app/config.py app/database.py app/models.py app/api/__init__.py app/api/character.py app/api/event.py app/api/chat.py app/services/__init__.py app/services/qwen.py app/services/embedding.py app/services/prompt.py app/services/retrieval.py init_db.py)",
+      "Bash(python3 -m py_compile app/main.py app/api/chat.py)",
+      "Bash(python3 -m py_compile app/api/character.py app/api/event.py init_db.py)",
+      "WebFetch(domain:bailian.console.aliyun.com)",
+      "WebSearch",
+      "WebFetch(domain:help.aliyun.com)",
+      "Bash(ls -la /mnt/d/program/robot/.env*)",
+      "Bash(python3:*)"
+    ]
+  }
+}

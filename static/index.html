@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聊天伙伴</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHe', sans-serif;
+            background: #fafafa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* 导航 */
+        .navbar {
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-links a {
+            color: #666;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .nav-links a:hover {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .nav-links a.active {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 76px 24px 24px;
+        }
+
+        .page-title {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        /* 卡片 */
+        .card {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            color: #333;
+        }
+
+        /* 按钮 */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: #fff;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: #f5f5f5;
+            border-color: #ccc;
+        }
+
+        .btn-primary {
+            background: #333;
+            color: #fff;
+            border-color: #333;
+        }
+
+        .btn-primary:hover {
+            background: #555;
+            border-color: #555;
+        }
+
+        .btn-sm {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        .btn-danger {
+            color: #e54;
+            border-color: #fcc;
+            background: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #fff5f5;
+        }
+
+        /* 表单 */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #fff;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #999;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        /* 网格 */
+        .grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .grid-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .grid-3 {
+            grid-template-columns: 280px 1fr 280px;
+        }
+
+        /* 聊天 */
+        .chat-container {
+            display: flex;
+            height: calc(100vh - 100px);
+            gap: 16px;
+        }
+
+        .chat-sidebar {
+            width: 240px;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .chat-main {
+            flex: 1;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 16px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .chat-header h3 {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .chat-header p {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .chat-input-area {
+            padding: 16px;
+            border-top: 1px solid #eee;
+        }
+
+        .chat-input-area textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            resize: none;
+            min-height: 60px;
+            font-size: 14px;
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            align-items: center;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            max-width: 75%;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message-user {
+            background: #333;
+            color: #fff;
+            margin-left: auto;
+            border-bottom-right-radius: 2px;
+        }
+
+        .message-assistant {
+            background: #f5f5f5;
+            color: #333;
+            border-bottom-left-radius: 2px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 4px;
+        }
+
+        /* 角色列表 */
+        .character-list {
+            list-style: none;
+        }
+
+        .character-item {
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .character-item:hover {
+            background: #f5f5f5;
+        }
+
+        .character-item.active {
+            background: #f0f0f0;
+        }
+
+        .character-item-sub {
+            font-size: 12px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        /* 表格 */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .table th, .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table th {
+            font-weight: 500;
+            color: #666;
+        }
+
+        .table tr:hover td {
+            background: #fafafa;
+        }
+
+        /* 事件 */
+        .event-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .event-item:last-child {
+            border-bottom: none;
+        }
+
+        .event-date {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .event-text {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .event-mood {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 徽章 */
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #666;
+        }
+
+        /* 加载 */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #eee;
+            border-top-color: #999;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            background: #333;
+            color: #fff;
+            border-radius: 6px;
+            font-size: 14px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .toast.success {
+            background: #52c41a;
+        }
+
+        .toast.error {
+            background: #ff4d4f;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            width: 90%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+        }
+
+        /* 隐藏页面 */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 提示 */
+        .tip {
+            background: #f9f9f9;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 13px;
+            color: #666;
+            margin-top: 12px;
+        }
+
+        /* 分隔线 */
+        .divider {
+            height: 1px;
+            background: #eee;
+            margin: 16px 0;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            .chat-container {
+                flex-direction: column;
+            }
+            .chat-sidebar {
+                width: 100%;
+                max-height: 200px;
+            }
+        }
+
+        /* 历史记录 */
+        .log-item {
+            background: #fafafa;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 6px;
+        }
+
+        .log-content {
+            font-size: 13px;
+            color: #333;
+            background: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        /* 事件标签 */
+        .event-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .event-tag {
+            background: #f5f5f5;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <span class="navbar-brand">聊天伙伴</span>
+        <div class="nav-links">
+            <a href="#" onclick="showPage('chat')" class="active" data-page="chat">对话</a>
+            <a href="#" onclick="showPage('characters')" data-page="characters">角色</a>
+            <a href="#" onclick="showPage('events')" data-page="events">事件</a>
+            <a href="#" onclick="showPage('logs')" data-page="logs">日志</a>
+            <a href="/docs" target="_blank">API</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- 对话页面 -->
+        <div id="page-chat" class="page active">
+            <div class="chat-container">
+                <div class="chat-sidebar">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <span style="font-size: 13px; color: #666;">角色列表</span>
+                        <button class="btn btn-sm" onclick="openCharacterModal()">+ 新建</button>
+                    </div>
+                    <ul class="character-list" id="chatCharacterList">
+                        <li class="loading"><span class="spinner"></span>加载中...</li>
+                    </ul>
+                </div>
+
+                <div class="chat-main">
+                    <div class="chat-header">
+                        <h3 id="currentChatCharacter">选择角色开始对话</h3>
+                        <p id="currentCharacterPersonality"></p>
+                    </div>
+
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="empty-state">选择左侧的角色开始聊天</div>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <textarea id="messageInput" placeholder="输入消息..." rows="2" onkeydown="handleKeyDown(event)"></textarea>
+                        <div class="chat-input-row">
+                            <select id="temperatureSelect" style="width: 100px; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;">
+                                <option value="0.3">保守</option>
+                                <option value="0.5">平衡</option>
+                                <option value="0.7" selected>活泼</option>
+                                <option value="0.9">创意</option>
+                            </select>
+                            <div style="flex: 1;"></div>
+                            <button class="btn btn-primary" onclick="sendMessage()">发送</button>
+                            <button class="btn" onclick="clearChatHistory()">清空</button>
+                        </div>
+                    </div>
+
+                    <div id="todayEvents" style="padding: 12px 16px; background: #fafafa; border-top: 1px solid #eee; display: none;">
+                        <span style="font-size: 12px; color: #999;">今日事件：</span>
+                        <div class="event-tags" id="eventTags"></div>
+                    </div>
+                </div>
+
+                <div class="chat-sidebar" style="width: 220px;">
+                    <span style="font-size: 13px; color: #666;">角色信息</span>
+                    <div id="currentCharacterInfo" style="margin-top: 12px;">
+                        <div class="empty-state" style="padding: 20px;">请选择角色</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 角色管理页面 -->
+        <div id="page-characters" class="page">
+            <h2 class="page-title">角色管理</h2>
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <span class="card-title" style="margin: 0;">角色列表</span>
+                    <button class="btn btn-primary" onclick="openCharacterModal()">+ 新建角色</button>
+                </div>
+                <table class="table" id="characterTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>名称</th>
+                            <th>性格</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="characterTableBody">
+                        <tr><td colspan="5" class="loading"><span class="spinner"></span>加载中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 事件管理页面 -->
+        <div id="page-events" class="page">
+            <h2 class="page-title">事件管理</h2>
+            <div class="grid grid-2">
+                <div class="card">
+                    <h3 class="card-title">生成事件</h3>
+                    <div class="form-group">
+                        <label>选择角色</label>
+                        <select id="regenerateCharacterId" onchange="loadEventsForRegenerate()">
+                            <option value="">请选择角色</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>日期</label>
+                        <input type="date" id="regenerateDate">
+                    </div>
+                    <div class="form-group">
+                        <label>提示词（可选）</label>
+                        <textarea id="regenerateHint" placeholder="输入提示，让AI生成更符合实际的事件
+比如：今天加班很晚、心情不太好、和闺蜜逛街了"></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="regenerateEvents()">重新生成</button>
+                    <div class="tip">
+                        重新生成会替换当天的事件
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <h3 class="card-title">手动添加</h3>
+                    <div class="form-group">
+                        <label>事件内容</label>
+                        <textarea id="eventText" placeholder="今天发生了什么..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>心情</label>
+                        <input type="text" id="eventMood" placeholder="开心、疲惫、期待...">
+                    </div>
+                    <button class="btn" onclick="createEventSimple()">添加</button>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">事件列表</h3>
+                    <div class="form-group">
+                        <select id="filterEventCharacter" onchange="loadEvents()" style="margin-bottom: 12px;">
+                            <option value="">全部角色</option>
+                        </select>
+                    </div>
+                    <div id="eventsList" style="max-height: 500px; overflow-y: auto;">
+                        <div class="loading"><span class="spinner"></span>加载中...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 日志页面 -->
+        <div id="page-logs" class="page">
+            <h2 class="page-title">聊天日志</h2>
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <select id="logCharacterFilter" onchange="loadLogs()">
+                        <option value="">全部角色</option>
+                    </select>
+                    <button class="btn btn-danger btn-sm" onclick="clearAllLogs()">清空日志</button>
+                </div>
+                <div id="logsContainer">
+                    <div class="loading"><span class="spinner"></span>加载中...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 角色模态框 -->
+    <div class="modal" id="characterModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="characterModalTitle">创建角色</h3>
+                <button class="modal-close" onclick="closeCharacterModal()">&times;</button>
+            </div>
+            <form id="characterForm" onsubmit="saveCharacter(event)">
+                <input type="hidden" id="characterId">
+                <div class="form-group">
+                    <label>角色名称 *</label>
+                    <input type="text" id="characterName" placeholder="如：小红、闺蜜、妈妈" required>
+                </div>
+                <div class="form-group">
+                    <label>性格描述 *</label>
+                    <textarea id="characterPersonality" placeholder="如：活泼开朗，喜欢分享生活中的趣事" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>口头禅</label>
+                    <input type="text" id="characterSpeechHabits" placeholder="如：哈哈、呀、超棒的">
+                </div>
+                <div class="form-group">
+                    <label>背景故事</label>
+                    <textarea id="characterBackground" placeholder="如：小红是你的闺蜜，在广告公司做策划..."></textarea>
+                </div>
+                <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                    <button type="button" class="btn" onclick="closeCharacterModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const API_BASE = '';
+        let currentCharacterId = null;
+        let characters = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('regenerateDate').value = today;
+            loadCharacters();
+            loadCharactersForSelect();
+        });
+
+        function showToast(message, type = '') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + type;
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            document.querySelector('[data-page="' + page + '"]').classList.add('active');
+            if (page === 'characters') loadCharacters();
+            if (page === 'events') { loadCharactersForSelect(); loadEvents(); }
+            if (page === 'logs') { loadCharactersForSelect(); loadLogs(); }
+        }
+
+        // ========== 角色 ==========
+        async function loadCharacters() {
+            try {
+                const res = await fetch(API_BASE + '/characters');
+                const data = await res.json();
+                characters = data;
+                updateChatCharacterList(data);
+                updateCharacterTable(data);
+            } catch (e) {
+                showToast('加载角色失败', 'error');
+            }
+        }
+
+        function updateChatCharacterList(chars) {
+            const list = document.getElementById('chatCharacterList');
+            if (!chars.length) {
+                list.innerHTML = '<li style="padding: 12px; color: #999; font-size: 13px;">暂无角色</li>';
+                return;
+            }
+            list.innerHTML = chars.map(c => `
+                <li class="character-item ${c.id === currentCharacterId ? 'active' : ''}" onclick="selectCharacter(${c.id})">
+                    <div>${c.name}</div>
+                    <div class="character-item-sub">${c.personality?.substring(0, 20) || ''}...</div>
+                </li>
+            `).join('');
+        }
+
+        function updateCharacterTable(chars) {
+            const tbody = document.getElementById('characterTableBody');
+            if (!chars.length) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #999; padding: 40px;">暂无角色</td></tr>';
+                return;
+            }
+            tbody.innerHTML = chars.map(c => `
+                <tr>
+                    <td>${c.id}</td>
+                    <td><strong>${c.name}</strong></td>
+                    <td>${c.personality?.substring(0, 40) || ''}...</td>
+                    <td>${new Date(c.created_at).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-sm" onclick="editCharacter(${c.id})">编辑</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteCharacter(${c.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function loadCharactersForSelect() {
+            fetch(API_BASE + '/characters').then(r => r.json()).then(data => {
+                const selects = ['filterEventCharacter', 'logCharacterFilter'];
+                selects.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.innerHTML = '<option value="">全部角色</option>' + data.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+                    }
+                });
+                const req = ['regenerateCharacterId'];
+                req.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.innerHTML = '<option value="">请选择角色</option>' + data.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+                    }
+                });
+            });
+        }
+
+        async function selectCharacter(id) {
+            currentCharacterId = id;
+            const char = characters.find(c => c.id === id);
+            document.querySelectorAll('.character-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.character-item')?.classList.add('active');
+            document.getElementById('currentChatCharacter').textContent = char.name;
+            document.getElementById('currentCharacterPersonality').textContent = char.personality;
+            document.getElementById('currentCharacterInfo').innerHTML = `
+                <div style="font-size: 14px;">
+                    <p style="margin-bottom: 8px;">${char.personality || ''}</p>
+                    ${char.speech_habits ? '<p style="font-size: 12px; color: #999;">口头禅：' + char.speech_habits + '</p>' : ''}
+                    ${char.background ? '<p style="font-size: 12px; color: #999; margin-top: 8px;">' + char.background + '</p>' : ''}
+                </div>
+                <div style="margin-top: 12px;">
+                    <button class="btn btn-sm" onclick="editCharacter(${id})">编辑</button>
+                </div>
+            `;
+            loadTodayEvents(id);
+            loadChatHistory(id);
+        }
+
+        async function loadTodayEvents(id) {
+            const container = document.getElementById('todayEvents');
+            const tags = document.getElementById('eventTags');
+            try {
+                const res = await fetch(API_BASE + '/events?character_id=' + id);
+                const events = await res.json();
+                if (!events.length) { container.style.display = 'none'; return; }
+                container.style.display = 'block';
+                tags.innerHTML = events.map(e => `<span class="event-tag">${e.event_text.substring(0, 20)}${e.event_text.length > 20 ? '...' : ''}</span>`).join('');
+            } catch (e) { container.style.display = 'none'; }
+        }
+
+        async function loadChatHistory(id) {
+            const container = document.getElementById('chatMessages');
+            try {
+                const res = await fetch(API_BASE + '/chat/history?character_id=' + id + '&limit=50');
+                const history = await res.json();
+                if (!history.length) {
+                    const name = characters.find(c => c.id === id)?.name || '';
+                    container.innerHTML = '<div class="empty-state">和 ' + name + ' 聊天吧</div>';
+                    return;
+                }
+                container.innerHTML = history.map(msg => `
+                    <div class="message message-${msg.role === 'user' ? 'user' : 'assistant'}">
+                        <div>${escapeHtml(msg.content)}</div>
+                        <div class="message-time">${new Date(msg.created_at).toLocaleTimeString()}</div>
+                    </div>
+                `).join('');
+                container.scrollTop = container.scrollHeight;
+            } catch (e) { container.innerHTML = '<div class="empty-state">加载失败</div>'; }
+        }
+
+        function openCharacterModal(id = null) {
+            const modal = document.getElementById('characterModal');
+            if (id) {
+                const char = characters.find(c => c.id === id);
+                document.getElementById('characterModalTitle').textContent = '编辑角色';
+                document.getElementById('characterId').value = id;
+                document.getElementById('characterName').value = char.name;
+                document.getElementById('characterPersonality').value = char.personality;
+                document.getElementById('characterSpeechHabits').value = char.speech_habits || '';
+                document.getElementById('characterBackground').value = char.background || '';
+            } else {
+                document.getElementById('characterModalTitle').textContent = '创建角色';
+                document.getElementById('characterForm').reset();
+                document.getElementById('characterId').value = '';
+            }
+            modal.classList.add('active');
+        }
+
+        function closeCharacterModal() {
+            document.getElementById('characterModal').classList.remove('active');
+        }
+
+        async function saveCharacter(e) {
+            e.preventDefault();
+            const id = document.getElementById('characterId').value;
+            const data = {
+                name: document.getElementById('characterName').value,
+                personality: document.getElementById('characterPersonality').value,
+                speech_habits: document.getElementById('characterSpeechHabits').value || null,
+                background: document.getElementById('characterBackground').value || null,
+            };
+            try {
+                const url = id ? API_BASE + '/characters/' + id : API_BASE + '/characters';
+                await fetch(url, { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                closeCharacterModal();
+                loadCharacters();
+                showToast(id ? '已更新' : '已创建', 'success');
+            } catch (e) { showToast('保存失败', 'error'); }
+        }
+
+        function editCharacter(id) { openCharacterModal(id); }
+
+        async function deleteCharacter(id) {
+            if (!confirm('确定删除？')) return;
+            try {
+                await fetch(API_BASE + '/characters/' + id, { method: 'DELETE' });
+                if (currentCharacterId === id) { currentCharacterId = null; }
+                loadCharacters();
+                showToast('已删除', 'success');
+            } catch (e) { showToast('删除失败', 'error'); }
+        }
+
+        // ========== 对话 ==========
+        async function sendMessage() {
+            if (!currentCharacterId) { showToast('请先选择角色', 'error'); return; }
+            const input = document.getElementById('messageInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+            const temp = document.getElementById('temperatureSelect').value;
+            const container = document.getElementById('chatMessages');
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message message-user';
+            userMsg.innerHTML = '<div>' + escapeHtml(msg) + '</div><div class="message-time">' + new Date().toLocaleTimeString() + '</div>';
+            container.appendChild(userMsg);
+            container.scrollTop = container.scrollHeight;
+            input.value = '';
+            const loading = document.createElement('div');
+            loading.className = 'message message-assistant';
+            loading.innerHTML = '<div class="loading"><span class="spinner"></span>思考中...</div>';
+            container.appendChild(loading);
+            container.scrollTop = container.scrollHeight;
+            try {
+                const res = await fetch(API_BASE + '/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ character_id: currentCharacterId, message: msg, temperature: parseFloat(temp) }) });
+                const data = await res.json();
+                loading.innerHTML = '<div>' + escapeHtml(data.reply) + '</div><div class="message-time">' + new Date().toLocaleTimeString() + '</div>';
+            } catch (e) { loading.innerHTML = '<div style="color: #e54;">发送失败</div>'; }
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function clearChatHistory() {
+            if (!currentCharacterId) return;
+            if (!confirm('清空对话历史？')) return;
+            await fetch(API_BASE + '/chat/history?character_id=' + currentCharacterId, { method: 'DELETE' });
+            loadChatHistory(currentCharacterId);
+            showToast('已清空', 'success');
+        }
+
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+        }
+
+        function escapeHtml(text) {
+            const d = document.createElement('div');
+            d.textContent = text;
+            return d.innerHTML;
+        }
+
+        // ========== 事件 ==========
+        async function createEventSimple() {
+            const charId = document.getElementById('regenerateCharacterId').value;
+            const text = document.getElementById('eventText').value.trim();
+            const mood = document.getElementById('eventMood').value.trim();
+            if (!charId) { showToast('请选择角色', 'error'); return; }
+            if (!text) { showToast('请输入事件内容', 'error'); return; }
+            try {
+                await fetch(API_BASE + '/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ character_id: parseInt(charId), event_text: text, mood: mood || null }) });
+                document.getElementById('eventText').value = '';
+                document.getElementById('eventMood').value = '';
+                loadEvents();
+                if (currentCharacterId === parseInt(charId)) loadTodayEvents(charId);
+                showToast('已添加', 'success');
+            } catch (e) { showToast('添加失败', 'error'); }
+        }
+
+        async function loadEventsForRegenerate() {
+            const charId = document.getElementById('regenerateCharacterId').value;
+            const container = document.getElementById('eventsList');
+            if (!charId) { container.innerHTML = '<div class="empty-state">请选择角色</div>'; return; }
+            try {
+                const res = await fetch(API_BASE + '/events?character_id=' + charId + '&limit=20');
+                const events = await res.json();
+                if (!events.length) { container.innerHTML = '<div class="empty-state">暂无事件</div>'; return; }
+                container.innerHTML = events.map(e => `
+                    <div class="event-item">
+                        <div class="event-date">${e.date}</div>
+                        <div class="event-text">${e.event_text}</div>
+                        ${e.mood ? '<div class="event-mood">' + e.mood + '</div>' : ''}
+                    </div>
+                `).join('');
+            } catch (e) { container.innerHTML = '<div class="empty-state">加载失败</div>'; }
+        }
+
+        async function loadEvents() {
+            const charId = document.getElementById('filterEventCharacter')?.value;
+            const container = document.getElementById('eventsList');
+            try {
+                let url = API_BASE + '/events?limit=50';
+                if (charId) url += '&character_id=' + charId;
+                const res = await fetch(url);
+                let events = await res.json();
+                if (charId) events = events.filter(e => e.character_id === parseInt(charId));
+                if (!events.length) { container.innerHTML = '<div class="empty-state">暂无事件</div>'; return; }
+                container.innerHTML = events.map(e => `
+                    <div class="event-item">
+                        <div class="event-date">${e.date} · ${characters.find(c => c.id === e.character_id)?.name || '未知'}</div>
+                        <div class="event-text">${e.event_text}</div>
+                        ${e.mood ? '<div class="event-mood">' + e.mood + '</div>' : ''}
+                    </div>
+                `).join('');
+            } catch (e) { container.innerHTML = '<div class="empty-state">加载失败</div>'; }
+        }
+
+        async function regenerateEvents() {
+            const charId = document.getElementById('regenerateCharacterId').value;
+            const date = document.getElementById('regenerateDate').value;
+            const hint = document.getElementById('regenerateHint').value.trim();
+            if (!charId) { showToast('请选择角色', 'error'); return; }
+            if (!date) { showToast('请选择日期', 'error'); return; }
+            const name = characters.find(c => c.id === parseInt(charId))?.name || '';
+            if (!confirm('将为 ' + name + ' 重新生成 ' + date + ' 的事件')) return;
+            try {
+                const res = await fetch(API_BASE + '/events/regenerate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ character_id: parseInt(charId), date: date, hint: hint || null }) });
+                if (!res.ok) { const err = await res.json(); showToast(err.detail || '生成失败', 'error'); return; }
+                const events = await res.json();
+                if (events.length) { showToast('生成 ' + events.length + ' 条事件', 'success'); loadEventsForRegenerate(); }
+                else { showToast('生成失败', 'error'); }
+            } catch (e) { showToast('生成失败: ' + e.message, 'error'); }
+        }
+
+        // ========== 日志 ==========
+        async function loadLogs() {
+            const charId = document.getElementById('logCharacterFilter')?.value;
+            const container = document.getElementById('logsContainer');
+            try {
+                let url = API_BASE + '/chat/history?limit=50';
+                if (charId) url += '&character_id=' + charId;
+                const res = await fetch(url);
+                let logs = await res.json();
+                if (charId) logs = logs.filter(l => l.character_id === parseInt(charId));
+                if (!logs.length) { container.innerHTML = '<div class="empty-state">暂无日志</div>'; return; }
+                container.innerHTML = logs.map(log => `
+                    <div class="log-item">
+                        <div class="log-header">
+                            <span class="badge">${log.role === 'user' ? '用户' : 'AI'}</span>
+                            <span>${new Date(log.created_at).toLocaleString()}</span>
+                        </div>
+                        <div class="log-content">${escapeHtml(log.content)}</div>
+                    </div>
+                `).join('');
+            } catch (e) { container.innerHTML = '<div class="empty-state">加载失败</div>'; }
+        }
+
+        async function clearAllLogs() {
+            const charId = document.getElementById('logCharacterFilter')?.value;
+            if (!charId) { showToast('请选择角色', 'error'); return; }
+            if (!confirm('清空该角色所有日志？')) return;
+            await fetch(API_BASE + '/chat/history?character_id=' + charId, { method: 'DELETE' });
+            loadLogs();
+            if (currentCharacterId === parseInt(charId)) loadChatHistory(charId);
+            showToast('已清空', 'success');
+        }
+    </script>
+</body>
+</html>
